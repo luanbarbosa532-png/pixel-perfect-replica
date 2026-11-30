@@ -9,6 +9,7 @@ import {
   Terminal,
   FileText,
   Code2,
+  Layers,
   ArrowUpRight,
   AlertTriangle,
   CheckCircle2,
@@ -44,6 +45,7 @@ import { Progress } from "@/components/ui/progress";
 import { AppShell } from "@/components/cyberlab/AppShell";
 import { CodeStudy } from "@/components/cyberlab/CodeStudy";
 import { EvidenceList, IndicatorList } from "@/components/cyberlab/EvidenceDetails";
+import { OperationBoard } from "@/components/cyberlab/OperationBoard";
 import { RiskBadge } from "@/components/cyberlab/StatusBadge";
 import {
   acknowledgeCritical,
@@ -56,9 +58,11 @@ import {
   PASS_SCORE,
   score,
   serviceLabel,
+  setHypothesis,
   visibleEntities,
 } from "@/lib/cyberlab/engine";
 import { getLesson } from "@/lib/cyberlab/content";
+import { getOperationMeta } from "@/lib/cyberlab/campaignMeta";
 import { getMission, MISSIONS } from "@/lib/cyberlab/missions";
 import { lockReasons, update, useProgress } from "@/lib/cyberlab/progress";
 import type { Attempt, MissionDef, SimState } from "@/lib/cyberlab/types";
@@ -177,9 +181,20 @@ function MissionPage() {
   return (
     <>
       {saved.status === "ended" ? (
-        <Report def={def} s={saved} onRestart={restart} />
+        <Report
+          def={def}
+          s={saved}
+          attempts={d.attempts.filter((a) => a.missionId === def.id)}
+          onRestart={restart}
+        />
       ) : (
-        <Lab def={def} s={saved} run={run} onRestart={() => setConfirmRestart(true)} />
+        <Lab
+          def={def}
+          s={saved}
+          run={run}
+          onSaveHypothesis={(text) => setState(setHypothesis(saved, text, "painel"))}
+          onRestart={() => setConfirmRestart(true)}
+        />
       )}
 
       <AlertDialog open={confirmRestart} onOpenChange={setConfirmRestart}>
@@ -229,22 +244,36 @@ function Lab({
   def,
   s,
   run,
+  onSaveHypothesis,
   onRestart,
 }: {
   def: MissionDef;
   s: SimState;
   run: (c: string, src: "terminal" | "painel") => void;
+  onSaveHypothesis: (text: string) => void;
   onRestart: () => void;
 }) {
   const [left, setLeft] = useState(true);
   const [right, setRight] = useState(true);
   const [mobileTab, setMobileTab] = useState("workspace");
   const [tab, setTab] = useState("terminal");
+  const [logQuery, setLogQuery] = useState("");
+  const [logEntity, setLogEntity] = useState("all");
+  const [hypothesisDraft, setHypothesisDraft] = useState(s.hypothesis ?? "");
+  const meta = getOperationMeta(def.id);
   const ents = visibleEntities(def, s);
   const allReq = def.objectives.filter((o) => o.required).every((o) => objectiveMet(o, s));
   const complete = def.objectives.filter((o) => objectiveMet(o, s)).length;
   const lesson = getLesson(def.module);
   const defenses = def.defenses.filter((d) => ents.some((e) => e.id === d.target));
+  const loggedEntities = def.entities.filter((e) => s.investigated.includes(e.id) && e.logs?.length);
+  const filteredLogs = loggedEntities
+    .filter((e) => logEntity === "all" || e.id === logEntity)
+    .map((e) => ({
+      entity: e,
+      lines: (e.logs ?? []).filter((l) => l.toLowerCase().includes(logQuery.toLowerCase())),
+    }))
+    .filter((g) => g.lines.length > 0);
   const checklist = (
     <>
       <p className="section-heading">Objetivos da investigação</p>
@@ -273,12 +302,12 @@ function Lab({
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
         <div>
-          <Link to="/laboratorio" className="font-mono text-[10px] text-accent">
-            LABORATÓRIO / CASO {def.order.toString().padStart(2, "0")}
+          <Link to="/campanha" className="font-mono text-[10px] text-accent hover:underline">
+            CENTRAL DE CAMPANHAS / {meta.code} · {meta.codename}
           </Link>
           <h1 className="mt-2 text-2xl font-bold">{def.title}</h1>
           <p className="mt-2 text-xs text-muted-foreground">
-            {def.org} · {def.incidentType} · {def.difficulty}
+            {def.org} · {meta.sector} · {def.difficulty} · {complete}/{def.objectives.length} objetivos
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -349,6 +378,35 @@ function Lab({
               s={s}
               run={run}
             />
+            <form
+              className="mt-6 border-t border-border pt-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!hypothesisDraft.trim()) return;
+                onSaveHypothesis(hypothesisDraft);
+              }}
+            >
+              <label htmlFor="hypothesis-input" className="section-heading block">
+                Hipótese investigativa
+              </label>
+              <textarea
+                id="hypothesis-input"
+                rows={3}
+                maxLength={280}
+                value={hypothesisDraft}
+                onChange={(e) => setHypothesisDraft(e.target.value)}
+                placeholder="Descreva sua hipótese sobre a causa raiz..."
+                className="mt-2 w-full rounded-md border border-input bg-secondary/60 p-2 text-xs text-foreground placeholder:text-muted-foreground"
+              />
+              <div className="mt-2 flex items-center justify-between gap-2">
+                <Button type="submit" size="sm" variant="secondary">
+                  Registrar hipótese
+                </Button>
+                {s.hypothesis && (
+                  <span className="font-mono text-[10px] text-primary">Salva no relatório</span>
+                )}
+              </div>
+            </form>
           </div>
         </aside>
         <section className={cn("min-w-0", mobileTab !== "workspace" && "hidden xl:block")}>
@@ -360,6 +418,7 @@ function Lab({
             >
               {[
                 { id: "terminal", label: "Terminal", icon: Terminal },
+                { id: "case", label: "Painel do Caso", icon: Layers },
                 { id: "logs", label: "Logs", icon: FileText },
                 { id: "indicators", label: "Indicadores", icon: Search },
                 { id: "python", label: "Python", icon: Code2 },
@@ -379,24 +438,54 @@ function Lab({
             </div>
             {tab === "terminal" ? (
               <TerminalView def={def} s={s} run={run} />
+            ) : tab === "case" ? (
+              <OperationBoard def={def} s={s} run={run} />
             ) : tab === "logs" ? (
               <div className="min-h-[520px] p-4">
-                <h2 className="section-heading">Registros coletados</h2>
-                {def.entities
-                  .filter((e) => s.investigated.includes(e.id) && e.logs?.length)
-                  .map((e) => (
-                    <div className="mt-4" key={e.id}>
-                      <h3 className="font-mono text-xs text-accent">{e.id}</h3>
-                      <pre className="mt-2 overflow-x-auto bg-terminal p-3 font-mono text-xs leading-6">
-                        {e.logs?.join("\n")}
-                      </pre>
-                    </div>
-                  ))}
-                {!def.entities.some((e) => s.investigated.includes(e.id) && e.logs?.length) && (
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="section-heading">Registros coletados</h2>
+                  <div className="flex flex-wrap gap-2">
+                    <input
+                      aria-label="Filtrar logs por texto ou horário"
+                      value={logQuery}
+                      onChange={(e) => setLogQuery(e.target.value)}
+                      placeholder="Filtrar por horário, IP, texto..."
+                      className="h-8 rounded border border-input bg-secondary/60 px-2.5 text-xs"
+                    />
+                    <select
+                      aria-label="Filtrar logs por fonte"
+                      value={logEntity}
+                      onChange={(e) => setLogEntity(e.target.value)}
+                      className="h-8 rounded border border-input bg-secondary/60 px-2 text-xs"
+                    >
+                      <option value="all">Todas as fontes</option>
+                      {loggedEntities.map((e) => (
+                        <option key={e.id} value={e.id}>
+                          {e.id}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+                {filteredLogs.map(({ entity, lines }) => (
+                  <div className="mt-4" key={entity.id}>
+                    <h3 className="font-mono text-xs text-accent">
+                      {entity.id} · {entity.label}
+                    </h3>
+                    <pre className="mt-2 overflow-x-auto rounded bg-terminal p-3 font-mono text-xs leading-6">
+                      {lines.join("\n")}
+                    </pre>
+                  </div>
+                ))}
+                {!loggedEntities.length ? (
                   <p className="mt-6 text-xs text-muted-foreground">
                     Nenhum registro coletado. Analise as evidências.
                   </p>
-                )}
+                ) : !filteredLogs.length ? (
+                  <p className="mt-6 text-xs text-muted-foreground">
+                    Nenhuma linha de log corresponde ao filtro atual.
+                  </p>
+                ) : null}
               </div>
             ) : tab === "indicators" ? (
               <div className="min-h-[520px] p-4">
@@ -687,8 +776,19 @@ function TerminalView({
 }
 
 // ------------------------------------------------------------------ REPORT
-function Report({ def, s, onRestart }: { def: MissionDef; s: SimState; onRestart: () => void }) {
+function Report({
+  def,
+  s,
+  attempts,
+  onRestart,
+}: {
+  def: MissionDef;
+  s: SimState;
+  attempts: Attempt[];
+  onRestart: () => void;
+}) {
   const r = score(def, s);
+  const meta = getOperationMeta(def.id);
   const correct = def.defenses.filter((d) => d.correct && s.applied.includes(defenseId(d)));
   const wrong = s.wrong
     .map((id) => def.defenses.find((d) => defenseId(d) === id))
@@ -704,16 +804,22 @@ function Report({ def, s, onRestart }: { def: MissionDef; s: SimState; onRestart
   const minutes = s.endedAt ? Math.max(1, Math.round((s.endedAt - s.startedAt) / 60000)) : null;
 
   const Row = ({ label, v, max }: { label: string; v: number | null; max: number }) => (
-    <div className="flex justify-between border-b border-border py-2 text-sm">
-      <span>{label}</span>
-      <span className="font-mono">{v === null ? "não avaliado" : `${v}/${max}`}</span>
+    <div className="border-b border-border py-2.5 text-sm">
+      <div className="flex justify-between">
+        <span>{label}</span>
+        <span className="font-mono">{v === null ? "não avaliado" : `${v}/${max}`}</span>
+      </div>
+      {v !== null && <Progress value={(v / max) * 100} className="mt-1.5 h-1.5" />}
     </div>
   );
 
   return (
     <div className="mx-auto max-w-4xl animate-fade-up">
-      <p className="font-mono text-xs text-muted-foreground">Relatório de missão · {def.org}</p>
+      <p className="font-mono text-xs text-accent">
+        RELATÓRIO DE INVESTIGAÇÃO · {meta.code} · {meta.codename} · {def.org}
+      </p>
       <h1 className="mt-1 text-3xl font-bold">{def.title}</h1>
+      <p className="mt-2 text-sm text-muted-foreground">{def.briefing}</p>
       <div
         className={cn(
           "panel mt-6 flex flex-wrap items-center gap-6 p-6",
@@ -741,6 +847,12 @@ function Report({ def, s, onRestart }: { def: MissionDef; s: SimState; onRestart
           )}
         </div>
       </div>
+      {s.hypothesis && (
+        <section className="panel mt-4 border-l-2 border-accent p-4">
+          <h2 className="section-heading text-accent">Hipótese registrada pelo analista</h2>
+          <p className="mt-1.5 text-sm">{s.hypothesis}</p>
+        </section>
+      )}
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
         <section className="panel p-5">
@@ -868,6 +980,30 @@ function Report({ def, s, onRestart }: { def: MissionDef; s: SimState; onRestart
           ))}
         </ol>
       </section>
+      {attempts.length > 1 && (
+        <section className="panel mt-4 p-5">
+          <h2 className="font-semibold">Histórico de tentativas nesta operação</h2>
+          <ul className="mt-3 divide-y divide-border text-xs">
+            {[...attempts].reverse().slice(0, 5).map((a) => (
+              <li key={a.id} className="flex flex-wrap justify-between gap-2 py-2">
+                <span className="font-mono text-muted-foreground">
+                  {new Date(a.endedAt).toLocaleString("pt-BR")}
+                </span>
+                <span>
+                  {a.outcome === "reiniciada"
+                    ? "Reiniciada"
+                    : a.score.passed
+                      ? "Aprovado"
+                      : "Não aprovado"}
+                </span>
+                <span className="font-mono">
+                  Nota {a.score.total} · {a.actions} ações
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <section className="panel mt-4 p-5">
         <h2 className="font-semibold">Próximos passos</h2>
         {lessons.length > 0 && (

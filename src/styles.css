@@ -81,45 +81,46 @@
 
 :root {
   --radius: 0.5rem;
-  --background: oklch(0.16 0.005 250);
-  --foreground: oklch(0.94 0.01 220);
-  --card: oklch(0.2 0.006 250);
-  --card-foreground: oklch(0.94 0.01 220);
-  --popover: oklch(0.21 0.006 250);
-  --popover-foreground: oklch(0.94 0.01 220);
-  --primary: oklch(0.86 0.2 150);
-  --primary-foreground: oklch(0.17 0.006 250);
-  --secondary: oklch(0.26 0.007 250);
-  --secondary-foreground: oklch(0.94 0.01 220);
-  --muted: oklch(0.24 0.006 250);
-  --muted-foreground: oklch(0.72 0.03 230);
-  --accent: oklch(0.82 0.13 205);
-  --accent-foreground: oklch(0.17 0.006 250);
-  --destructive: oklch(0.66 0.21 25);
+  --background: oklch(0.14 0.014 252);
+  --foreground: oklch(0.95 0.01 220);
+  --card: oklch(0.18 0.016 252);
+  --card-foreground: oklch(0.95 0.01 220);
+  --popover: oklch(0.2 0.016 252);
+  --popover-foreground: oklch(0.95 0.01 220);
+  --primary: oklch(0.82 0.17 154);
+  --primary-foreground: oklch(0.14 0.014 252);
+  --secondary: oklch(0.24 0.018 250);
+  --secondary-foreground: oklch(0.95 0.01 220);
+  --muted: oklch(0.22 0.016 250);
+  --muted-foreground: oklch(0.73 0.025 232);
+  --accent: oklch(0.8 0.14 206);
+  --accent-foreground: oklch(0.14 0.014 252);
+  --destructive: oklch(0.65 0.21 24);
   --destructive-foreground: oklch(0.98 0 0);
   --warning: oklch(0.82 0.16 80);
-  --warning-foreground: oklch(0.2 0.006 250);
-  --success: oklch(0.8 0.18 150);
-  --border: oklch(0.32 0.007 250);
-  --input: oklch(0.32 0.007 250);
-  --ring: oklch(0.82 0.13 205);
-  --terminal: oklch(0.12 0.02 250);
-  --grid-line: oklch(0.82 0.13 205 / 6%);
-  --glow-primary: 0 0 0 1px oklch(0.86 0.2 150 / 35%), 0 0 24px -6px oklch(0.86 0.2 150 / 45%);
-  --gradient-hero: radial-gradient(ellipse at 20% 0%, oklch(0.82 0.13 205 / 18%), transparent 55%), radial-gradient(ellipse at 90% 30%, oklch(0.86 0.2 150 / 12%), transparent 50%);
-  --chart-1: oklch(0.86 0.2 150);
-  --chart-2: oklch(0.82 0.13 205);
-  --chart-3: oklch(0.66 0.21 25);
+  --warning-foreground: oklch(0.16 0.014 252);
+  --success: oklch(0.8 0.17 154);
+  --border: oklch(0.29 0.018 250);
+  --input: oklch(0.29 0.018 250);
+  --ring: oklch(0.8 0.14 206);
+  --terminal: oklch(0.11 0.018 252);
+  --grid-line: oklch(0.8 0.14 206 / 7%);
+  --glow-primary: 0 0 0 1px oklch(0.82 0.17 154 / 35%), 0 0 22px -6px oklch(0.82 0.17 154 / 40%);
+  --glow-accent: 0 0 0 1px oklch(0.8 0.14 206 / 45%), 0 0 24px -8px oklch(0.8 0.14 206 / 45%);
+  --gradient-hero: radial-gradient(ellipse at 18% 0%, oklch(0.8 0.14 206 / 14%), transparent 55%), radial-gradient(ellipse at 86% 20%, oklch(0.82 0.17 154 / 9%), transparent 52%);
+  --chart-1: oklch(0.82 0.17 154);
+  --chart-2: oklch(0.8 0.14 206);
+  --chart-3: oklch(0.65 0.21 24);
   --chart-4: oklch(0.82 0.16 80);
   --chart-5: oklch(0.7 0.1 260);
-  --sidebar: oklch(0.18 0.005 250);
-  --sidebar-foreground: oklch(0.94 0.01 220);
-  --sidebar-primary: oklch(0.86 0.2 150);
-  --sidebar-primary-foreground: oklch(0.17 0.006 250);
-  --sidebar-accent: oklch(0.26 0.007 250);
-  --sidebar-accent-foreground: oklch(0.94 0.01 220);
-  --sidebar-border: oklch(0.32 0.007 250);
-  --sidebar-ring: oklch(0.82 0.13 205);
+  --sidebar: oklch(0.16 0.015 252);
+  --sidebar-foreground: oklch(0.95 0.01 220);
+  --sidebar-primary: oklch(0.82 0.17 154);
+  --sidebar-primary-foreground: oklch(0.14 0.014 252);
+  --sidebar-accent: oklch(0.24 0.018 250);
+  --sidebar-accent-foreground: oklch(0.95 0.01 220);
+  --sidebar-border: oklch(0.29 0.018 250);
+  --sidebar-ring: oklch(0.8 0.14 206);
 }
 
 @layer base {
@@ -145,6 +146,7 @@
 }
 @utility bg-hero { background-image: var(--gradient-hero); }
 @utility shadow-glow { box-shadow: var(--glow-primary); }
+@utility shadow-glow-accent { box-shadow: var(--glow-accent); }
 @utility panel {
   border: 1px solid var(--color-border);
   background-color: var(--color-card);
@@ -154,6 +156,8 @@
 @utility animate-fade-up { animation: fade-up 0.25s ease-out both; }
 @keyframes blink { 50% { opacity: 0; } }
 @utility animate-blink { animation: blink 1s steps(1) infinite; }
+@keyframes intel-pulse { 0%, 100% { opacity: 0.45; transform: scale(1); } 50% { opacity: 0.9; transform: scale(1.06); } }
+@utility animate-intel-pulse { animation: intel-pulse 2.8s ease-in-out infinite; }
 
 @layer base { body { letter-spacing: 0; } }
 @utility section-heading { font-size: 0.75rem; font-weight: 600; text-transform: uppercase; color: var(--muted-foreground); }

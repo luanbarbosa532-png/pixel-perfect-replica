@@ -27,6 +27,7 @@ export const INFO_COMMANDS: Record<string, string> = {
 
 export const ACTION_HELP: Record<string, string> = {
   link: "link <id> — associa uma evidência analisada ao caso",
+  note: "note <texto> — registra sua hipótese investigativa no relatório",
   investigate: "investigate <id> — analisa um alerta, evidência ou indicador",
   monitor: "monitor — observa o ambiente por um ciclo sem agir",
   report: "report <id> — registra o incidente/reporte formal do item",
@@ -112,9 +113,18 @@ export function helpLines(def: MissionDef): string[] {
   const lines = ["Comandos de consulta:"];
   for (const [k, v] of Object.entries(INFO_COMMANDS)) lines.push(`  ${k.padEnd(11)} ${v}`);
   lines.push("Comandos de ação:");
-  for (const v of ["investigate", "link", "monitor", ...allowedVerbs(def), "close"])
+  for (const v of ["investigate", "link", "note", "monitor", ...allowedVerbs(def), "close"])
     lines.push(`  ${ACTION_HELP[v]}`);
   return lines;
+}
+
+export function setHypothesis(prev: SimState, rawText: string, source: "terminal" | "painel" = "painel"): SimState {
+  const text = rawText.trim().slice(0, 280);
+  if (!text) return prev;
+  const s: SimState = structuredClone(prev);
+  s.hypothesis = text;
+  s.timeline.push({ tick: s.tick, source, text: `Hipótese registrada: "${text}"`, tone: "info" });
+  return s;
 }
 
 /** Ponto único de entrada. Retorna um NOVO estado (imutável). */
@@ -144,7 +154,17 @@ export function execute(
   const cmd = (parts[0] ?? "").toLowerCase();
   const arg = parts[1];
 
-  const KNOWN = [...Object.keys(INFO_COMMANDS), "investigate", "link", "monitor", "close", ...allowedVerbs(def)];
+  if (cmd === "note") {
+    const text = input.slice(4).trim();
+    if (!text) return reject(s, out, 'Uso: note <hipótese>. Ex.: note domínio falso tenta capturar credenciais VPN');
+    s.hypothesis = text;
+    say("ok", `Hipótese registrada no relatório: "${text}"`);
+    mark(`Hipótese registrada: "${text}"`, "info");
+    s.terminal.push(...out);
+    return s;
+  }
+
+  const KNOWN = [...Object.keys(INFO_COMMANDS), "investigate", "link", "note", "monitor", "close", ...allowedVerbs(def)];
   if (!KNOWN.includes(cmd)) {
     return reject(
       s,

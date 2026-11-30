@@ -36,7 +36,7 @@ export function Logo() {
       <ShieldCheck className="size-7 shrink-0 text-accent" />
       <span>
         Cyber<span className="text-accent">Lab</span>
-        <span className="ml-1 align-top font-mono text-[10px] text-muted-foreground">2.0</span>
+        <span className="ml-1 align-top font-mono text-[10px] text-muted-foreground">3.0</span>
       </span>
     </Link>
   );

@@ -158,6 +158,8 @@ export interface SimState {
   commandHistory?: string[];
   /** Evidence explicitly associated with this case; optional for older saves. */
   linkedEvidence?: string[];
+  /** Investigative hypothesis recorded by the student; optional for older saves. */
+  hypothesis?: string;
   timeline: TimelineEvent[];
   history: Sample[];
   invalidCommands: number;
