@@ -1,8 +1,26 @@
-import { Bug, CheckCircle2, CircleDot, Fish, KeyRound, Lock, PlayCircle, ShieldCheck, Waves, Waypoints } from "lucide-react";
+import {
+  Bug,
+  CheckCircle2,
+  CircleDot,
+  Fish,
+  KeyRound,
+  Lock,
+  PlayCircle,
+  ShieldCheck,
+  Waves,
+  Waypoints,
+} from "lucide-react";
 import { MISSIONS } from "@/lib/cyberlab/missions";
-import { bestScore, missionStatus, passedMissions, type MissionStatus, type ProgressData } from "@/lib/cyberlab/progress";
+import {
+  bestScore,
+  missionStatus,
+  passedMissions,
+  type MissionStatus,
+  type ProgressData,
+} from "@/lib/cyberlab/progress";
 import { getOperationMeta } from "@/lib/cyberlab/campaignMeta";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 const OP_ICONS: Record<string, typeof ShieldCheck> = {
   "m0-plantao": ShieldCheck,
@@ -23,7 +41,8 @@ function statusRing(st: MissionStatus, selected: boolean) {
 
 function StatusGlyph({ status }: { status: MissionStatus }) {
   if (status === "concluida") return <CheckCircle2 className="size-3.5 text-primary" aria-hidden />;
-  if (status === "em andamento") return <PlayCircle className="size-3.5 text-warning" aria-hidden />;
+  if (status === "em andamento")
+    return <PlayCircle className="size-3.5 text-warning" aria-hidden />;
   if (status === "disponivel") return <CircleDot className="size-3.5 text-accent" aria-hidden />;
   return <Lock className="size-3.5 text-muted-foreground" aria-hidden />;
 }
@@ -48,7 +67,15 @@ export function CampaignMap({
       const toSt = toMission ? missionStatus(toMission, data) : "bloqueada";
       const active = fromSt === "concluida" && toSt !== "bloqueada";
       const done = fromSt === "concluida" && toSt === "concluida";
-      return { key: `${from.id}-${toId}`, x1: fromMeta.pos.x, y1: fromMeta.pos.y, x2: toMeta.pos.x, y2: toMeta.pos.y, active, done };
+      return {
+        key: `${from.id}-${toId}`,
+        x1: fromMeta.pos.x,
+        y1: fromMeta.pos.y,
+        x2: toMeta.pos.x,
+        y2: toMeta.pos.y,
+        active,
+        done,
+      };
     });
   });
 
@@ -60,29 +87,31 @@ export function CampaignMap({
 
   return (
     <div className="space-y-4">
-      <section
-        aria-label="Mapa narrativo de operações"
-        className="panel relative overflow-hidden bg-grid p-4 md:p-5"
-      >
+      <section aria-label="Mapa narrativo de operações" className="relative min-w-0">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="font-mono text-[10px] uppercase text-accent">
               MAPA DE INTELIGÊNCIA CIBERNÉTICA · AMBIENTE FICTÍCIO
             </p>
-            <p className="text-xs text-muted-foreground">
-              Selecione uma operação para inspecionar objetivos, ferramentas e conexões narrativas.
-            </p>
           </div>
           <div className="flex flex-wrap gap-3 font-mono text-[10px] text-muted-foreground">
-            <span className="flex items-center gap-1"><CheckCircle2 className="size-3 text-primary" /> Concluída</span>
-            <span className="flex items-center gap-1"><PlayCircle className="size-3 text-warning" /> Em andamento</span>
-            <span className="flex items-center gap-1"><CircleDot className="size-3 text-accent" /> Disponível</span>
-            <span className="flex items-center gap-1"><Lock className="size-3" /> Bloqueada</span>
+            <span className="flex items-center gap-1">
+              <CheckCircle2 className="size-3 text-primary" /> Concluída
+            </span>
+            <span className="flex items-center gap-1">
+              <PlayCircle className="size-3 text-warning" /> Em andamento
+            </span>
+            <span className="flex items-center gap-1">
+              <CircleDot className="size-3 text-accent" /> Disponível
+            </span>
+            <span className="flex items-center gap-1">
+              <Lock className="size-3" /> Bloqueada
+            </span>
           </div>
         </div>
 
         {/* Desktop asymmetric intelligence network map */}
-        <div className="relative hidden h-[440px] w-full rounded-md border border-border/70 bg-terminal/80 lg:block">
+        <div className="relative hidden h-[480px] w-full overflow-hidden rounded-md border border-border/70 bg-terminal bg-grid lg:block">
           <svg
             viewBox="0 0 100 100"
             preserveAspectRatio="none"
@@ -90,9 +119,12 @@ export function CampaignMap({
             aria-hidden
           >
             {/* Sector backdrops */}
-            <rect x="2" y="8" width="22" height="84" rx="2" fill="oklch(0.2 0.016 252 / 35%)" stroke="oklch(0.29 0.018 250 / 50%)" strokeWidth="0.25" />
-            <rect x="26" y="8" width="52" height="84" rx="2" fill="oklch(0.18 0.02 246 / 28%)" stroke="oklch(0.29 0.018 250 / 50%)" strokeWidth="0.25" />
-            <rect x="80" y="8" width="18" height="84" rx="2" fill="oklch(0.22 0.03 25 / 18%)" stroke="oklch(0.65 0.21 24 / 35%)" strokeWidth="0.25" />
+            <path
+              d="M 24 8 V 92 M 80 8 V 92"
+              stroke="var(--border)"
+              strokeWidth="0.25"
+              strokeDasharray="1 2"
+            />
             {edges.map((e) => {
               const midX = (e.x1 + e.x2) / 2;
               const dPath = `M ${e.x1} ${e.y1} C ${midX} ${e.y1}, ${midX} ${e.y2}, ${e.x2} ${e.y2}`;
@@ -101,13 +133,7 @@ export function CampaignMap({
                   key={e.key}
                   d={dPath}
                   fill="none"
-                  stroke={
-                    e.done
-                      ? "oklch(0.82 0.17 154)"
-                      : e.active
-                        ? "oklch(0.8 0.14 206)"
-                        : "oklch(0.35 0.02 250)"
-                  }
+                  stroke={e.done ? "var(--primary)" : e.active ? "var(--accent)" : "var(--border)"}
                   strokeWidth={e.done || e.active ? "0.65" : "0.45"}
                   strokeDasharray={e.done || e.active ? undefined : "1.5 1.5"}
                 />
@@ -119,7 +145,7 @@ export function CampaignMap({
             FASE 1 · TRIAGEM
           </span>
           <span className="pointer-events-none absolute left-[28%] top-3 font-mono text-[10px] text-accent">
-            FASE 2 · OPERAÇÕES TEMÁTICAS (4 VETORES)
+            4 VETORES
           </span>
           <span className="pointer-events-none absolute right-4 top-3 font-mono text-[10px] text-destructive">
             CONVERGÊNCIA
@@ -133,14 +159,15 @@ export function CampaignMap({
             const Icon = OP_ICONS[m.id] ?? ShieldCheck;
             const optionalCount = m.objectives.filter((o) => !o.required).length;
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={m.id}
                 type="button"
                 onClick={() => onSelect(m.id)}
                 aria-pressed={selected}
                 style={{ left: `${meta.pos.x}%`, top: `${meta.pos.y}%` }}
                 className={cn(
-                  "group absolute w-44 -translate-x-1/2 -translate-y-1/2 rounded-lg border p-3 text-left transition-all hover:border-accent focus-visible:outline-2",
+                  "group absolute block h-36 w-[18%] -translate-x-1/2 -translate-y-1/2 whitespace-normal rounded-lg border p-2 text-left transition-colors hover:border-accent hover:bg-secondary focus-visible:outline-2",
                   statusRing(st, selected),
                   st === "bloqueada" && !selected && "opacity-75",
                 )}
@@ -152,15 +179,17 @@ export function CampaignMap({
                   </span>
                   <StatusGlyph status={st} />
                 </div>
-                <p className="mt-1.5 line-clamp-2 text-xs font-semibold leading-snug text-foreground">
+                <p className="mt-1.5 text-xs font-semibold leading-snug text-foreground">
                   {meta.codename}
                 </p>
-                <p className="mt-1 truncate text-[10px] text-muted-foreground">{m.org.replace(" (fictícia)", "")}</p>
+                <p className="mt-1 truncate text-[10px] text-muted-foreground">
+                  {m.org.replace(" (fictícia)", "")}
+                </p>
                 <div className="mt-2 flex items-center justify-between font-mono text-[10px] text-muted-foreground">
                   <span>{best !== null ? `Nota ${best}` : `~${meta.estimatedMinutes} min`}</span>
-                  {optionalCount > 0 && <span>+{optionalCount} bônus</span>}
+                  {optionalCount > 0 && <span>+{optionalCount} opc.</span>}
                 </div>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -190,12 +219,13 @@ export function CampaignMap({
                 >
                   <Icon className="size-3" />
                 </span>
-                <button
+                <Button
+                  variant="ghost"
                   type="button"
                   onClick={() => onSelect(m.id)}
                   aria-pressed={selected}
                   className={cn(
-                    "w-full rounded-lg border p-3 text-left transition-colors",
+                    "block h-auto w-full whitespace-normal rounded-lg border p-3 text-left transition-colors hover:bg-secondary",
                     statusRing(st, selected),
                   )}
                 >
@@ -207,9 +237,10 @@ export function CampaignMap({
                   </div>
                   <p className="mt-1 text-sm font-semibold text-foreground">{meta.codename}</p>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    {m.title} · {best !== null ? `Melhor: ${best}` : `~${meta.estimatedMinutes} min`}
+                    {m.title} ·{" "}
+                    {best !== null ? `Melhor: ${best}` : `~${meta.estimatedMinutes} min`}
                   </p>
-                </button>
+                </Button>
               </li>
             );
           })}
@@ -217,7 +248,7 @@ export function CampaignMap({
       </section>
 
       {/* Narrative discovery timeline */}
-      <section className="panel p-4" aria-label="Linha temporal narrativa">
+      <section className="border-t border-border pt-4" aria-label="Linha temporal narrativa">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="section-heading">Linha temporal de inteligência descoberta</h2>
           <span className="font-mono text-[10px] text-muted-foreground">
@@ -235,7 +266,8 @@ export function CampaignMap({
           </ol>
         ) : (
           <p className="mt-2 text-xs text-muted-foreground">
-            Conclua sua primeira operação para registrar descobertas que conectam os incidentes da campanha.
+            Conclua sua primeira operação para registrar descobertas que conectam os incidentes da
+            campanha.
           </p>
         )}
       </section>

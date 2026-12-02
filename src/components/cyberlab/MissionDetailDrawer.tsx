@@ -52,10 +52,8 @@ export function MissionDetailDrawer({
     .filter((l) => l !== undefined);
 
   const startFreshAttempt = () => {
-    update((p) => ({
-      ...p,
-      active: { ...p.active, [mission.id]: createInitialState(mission) },
-    }));
+    if (reasons.length || activeSim?.status !== "ended") return;
+    update((p) => ({ ...p, active: { ...p.active, [mission.id]: createInitialState(mission) } }));
     navigate({ to: "/missao/$missaoId", params: { missaoId: mission.id } });
   };
 
@@ -71,7 +69,8 @@ export function MissionDetailDrawer({
   return (
     <aside
       aria-label={`Detalhes de ${meta.codename}`}
-      className="panel animate-fade-up flex flex-col gap-5 p-5 lg:sticky lg:top-20"
+      id="mission-detail"
+      className="animate-fade-up flex min-w-0 scroll-mt-20 flex-col gap-5 border-l-2 border-accent/50 pl-5 xl:sticky xl:top-20"
     >
       <div className="border-b border-border pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -103,7 +102,7 @@ export function MissionDetailDrawer({
       <div className="space-y-3 text-sm">
         <p className="leading-relaxed text-foreground">{mission.briefing}</p>
         <p className="border-l-2 border-accent/70 pl-3 text-xs text-muted-foreground">
-          <strong className="text-foreground">Atmosfera investigativa:</strong> {meta.atmosphere}
+          {meta.atmosphere}
         </p>
         {carryOverUnlocked && (
           <div className="rounded-md border border-primary/40 bg-primary/5 p-3 text-xs">
@@ -217,7 +216,7 @@ export function MissionDetailDrawer({
               <ArrowUpRight className="size-4" />
             </Link>
           </Button>
-          {status === "concluida" && (
+          {status === "concluida" && activeSim?.status === "ended" && (
             <Button variant="outline" onClick={startFreshAttempt}>
               <RotateCcw className="size-4" />
               Nova tentativa

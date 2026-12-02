@@ -118,15 +118,6 @@ export function helpLines(def: MissionDef): string[] {
   return lines;
 }
 
-export function setHypothesis(prev: SimState, rawText: string, source: "terminal" | "painel" = "painel"): SimState {
-  const text = rawText.trim().slice(0, 280);
-  if (!text) return prev;
-  const s: SimState = structuredClone(prev);
-  s.hypothesis = text;
-  s.timeline.push({ tick: s.tick, source, text: `Hipótese registrada: "${text}"`, tone: "info" });
-  return s;
-}
-
 /** Ponto único de entrada. Retorna um NOVO estado (imutável). */
 export function execute(
   def: MissionDef,
@@ -134,12 +125,16 @@ export function execute(
   rawInput: string,
   source: "terminal" | "painel" = "terminal",
 ): SimState {
-  const input = rawInput.trim().slice(0, MAX_INPUT);
+  const raw = rawInput.trim();
+  const input = raw.slice(0, /^note(?:\s|$)/i.test(raw) ? 285 : MAX_INPUT);
   const s: SimState = structuredClone(prev);
   if (!input) return prev;
   const inputText = `${source === "painel" ? "[painel] " : ""}$ ${input}`;
   const out: TermLine[] = [{ kind: "input", text: inputText }];
-  s.commandHistory = [...(prev.commandHistory ?? prev.terminal.filter((l) => l.kind === "input").map((l) => l.text)), inputText];
+  s.commandHistory = [
+    ...(prev.commandHistory ?? prev.terminal.filter((l) => l.kind === "input").map((l) => l.text)),
+    inputText,
+  ];
   const say = (kind: TermLine["kind"], text: string) => out.push({ kind, text });
   const mark = (text: string, tone: TimelineEvent["tone"]) =>
     s.timeline.push({ tick: s.tick, source, text, tone });
@@ -156,7 +151,12 @@ export function execute(
 
   if (cmd === "note") {
     const text = input.slice(4).trim();
-    if (!text) return reject(s, out, 'Uso: note <hipótese>. Ex.: note domínio falso tenta capturar credenciais VPN');
+    if (!text)
+      return reject(
+        s,
+        out,
+        "Uso: note <hipótese>. Ex.: note domínio falso tenta capturar credenciais VPN",
+      );
     s.hypothesis = text;
     say("ok", `Hipótese registrada no relatório: "${text}"`);
     mark(`Hipótese registrada: "${text}"`, "info");
@@ -164,7 +164,15 @@ export function execute(
     return s;
   }
 
-  const KNOWN = [...Object.keys(INFO_COMMANDS), "investigate", "link", "note", "monitor", "close", ...allowedVerbs(def)];
+  const KNOWN = [
+    ...Object.keys(INFO_COMMANDS),
+    "investigate",
+    "link",
+    "note",
+    "monitor",
+    "close",
+    ...allowedVerbs(def),
+  ];
   if (!KNOWN.includes(cmd)) {
     return reject(
       s,
@@ -174,9 +182,14 @@ export function execute(
         : `Comando desconhecido: "${cmd}". Este terminal só aceita comandos da simulação. Digite help.`,
     );
   }
-  if (parts.length > 2) return reject(s, out, "Apenas um argumento é aceito. Ex.: investigate ALR-101");
+  if (parts.length > 2)
+    return reject(s, out, "Apenas um argumento é aceito. Ex.: investigate ALR-101");
   if (arg !== undefined && !SAFE_ARG.test(arg))
-    return reject(s, out, "Argumento inválido. Use apenas IDs exibidos no painel (letras, números, hífen).");
+    return reject(
+      s,
+      out,
+      "Argumento inválido. Use apenas IDs exibidos no painel (letras, números, hífen).",
+    );
 
   const vis = visibleEntities(def, s);
   const findVisible = (id?: string) =>
@@ -192,8 +205,14 @@ export function execute(
     case "status": {
       say("output", `Risco atual: ${Math.round(s.risk)}/100 (${riskLabel(s.risk)})`);
       say("output", `${def.serviceName}: ${Math.round(s.health)}% — ${serviceLabel(s.health)}`);
-      say("output", `Ciclo: ${s.tick}${def.escalation ? ` · prazo didático: ${def.escalation.deadline}` : ""}`);
-      say(isContained(def, s) ? "ok" : "warn", isContained(def, s) ? "Incidente contido." : "Incidente NÃO contido.");
+      say(
+        "output",
+        `Ciclo: ${s.tick}${def.escalation ? ` · prazo didático: ${def.escalation.deadline}` : ""}`,
+      );
+      say(
+        isContained(def, s) ? "ok" : "warn",
+        isContained(def, s) ? "Incidente contido." : "Incidente NÃO contido.",
+      );
       if (s.critical) say("error", `Situação crítica: ${s.critical}`);
       break;
     }
@@ -201,19 +220,28 @@ export function execute(
       const al = vis.filter((e) => e.kind === "alerta");
       if (!al.length) say("output", "Nenhum alerta ativo.");
       al.forEach((a) =>
-        say("output", `  ${a.id.padEnd(10)} [${(a.severity ?? "media").toUpperCase()}] ${a.label}${s.investigated.includes(a.id) ? " ✓ investigado" : ""}`),
+        say(
+          "output",
+          `  ${a.id.padEnd(10)} [${(a.severity ?? "media").toUpperCase()}] ${a.label}${s.investigated.includes(a.id) ? " ✓ investigado" : ""}`,
+        ),
       );
       break;
     }
     case "evidence": {
-      vis.filter((e) => e.kind !== "alerta").forEach((e) =>
-        say("output", `  ${e.id.padEnd(14)} (${e.kind}) ${e.label}${s.investigated.includes(e.id) ? " ✓" : ""}`),
-      );
+      vis
+        .filter((e) => e.kind !== "alerta")
+        .forEach((e) =>
+          say(
+            "output",
+            `  ${e.id.padEnd(14)} (${e.kind}) ${e.label}${s.investigated.includes(e.id) ? " ✓" : ""}`,
+          ),
+        );
       break;
     }
     case "logs": {
       const withLogs = def.entities.filter((e) => s.investigated.includes(e.id) && e.logs?.length);
-      if (!withLogs.length) say("warn", "Nenhum registro coletado ainda. Investigue alertas e evidências primeiro.");
+      if (!withLogs.length)
+        say("warn", "Nenhum registro coletado ainda. Investigue alertas e evidências primeiro.");
       withLogs.forEach((e) => {
         say("system", `── ${e.id} ──`);
         e.logs?.forEach((l) => say("output", l));
@@ -222,7 +250,10 @@ export function execute(
     }
     case "objectives":
       def.objectives.forEach((o) =>
-        say(objectiveMet(o, s) ? "ok" : "output", `  [${objectiveMet(o, s) ? "x" : " "}] ${o.label}${o.required ? " (obrigatório)" : ""}`),
+        say(
+          objectiveMet(o, s) ? "ok" : "output",
+          `  [${objectiveMet(o, s) ? "x" : " "}] ${o.label}${o.required ? " (obrigatório)" : ""}`,
+        ),
       );
       break;
     case "history": {
@@ -233,8 +264,12 @@ export function execute(
     }
     case "link": {
       const ent = findVisible(arg);
-      if (!ent || !s.investigated.includes(ent.id)) return reject(s, out, "Analise uma evidência visível antes de associá-la ao caso.");
-      if ((s.linkedEvidence ?? []).includes(ent.id)) { say("warn", "Evidência já associada ao caso."); break; }
+      if (!ent || !s.investigated.includes(ent.id))
+        return reject(s, out, "Analise uma evidência visível antes de associá-la ao caso.");
+      if ((s.linkedEvidence ?? []).includes(ent.id)) {
+        say("warn", "Evidência já associada ao caso.");
+        break;
+      }
       s.linkedEvidence = [...(s.linkedEvidence ?? []), ent.id];
       say("ok", `${ent.id} associada ao caso ${def.id}.`);
       mark(`Associou ${ent.id} ao caso`, "info");
@@ -242,8 +277,10 @@ export function execute(
     }
     case "investigate": {
       const ent = findVisible(arg);
-      if (!arg) return reject(s, out, "Uso: investigate <id>. Veja os IDs com 'alerts' ou 'evidence'.");
-      if (!ent) return reject(s, out, `"${arg}" não existe ou ainda não foi descoberto nesta missão.`);
+      if (!arg)
+        return reject(s, out, "Uso: investigate <id>. Veja os IDs com 'alerts' ou 'evidence'.");
+      if (!ent)
+        return reject(s, out, `"${arg}" não existe ou ainda não foi descoberto nesta missão.`);
       if (s.investigated.includes(ent.id)) {
         say("warn", `${ent.id} já foi investigado: ${ent.finding}`);
         break;
@@ -285,17 +322,26 @@ export function execute(
         );
       }
       if (!arg) return reject(s, out, ACTION_HELP[cmd] ?? "Argumento obrigatório.");
-      const d = def.defenses.find((x) => x.verb === cmd && x.target.toLowerCase() === arg.toLowerCase());
+      const d = def.defenses.find(
+        (x) => x.verb === cmd && x.target.toLowerCase() === arg.toLowerCase(),
+      );
       const ent = findVisible(arg);
-      if (!d || !ent) return reject(s, out, `"${cmd}" não pode ser aplicado a "${arg}" neste cenário.`);
+      if (!d || !ent)
+        return reject(s, out, `"${cmd}" não pode ser aplicado a "${arg}" neste cenário.`);
       const id = defenseId(d);
       if (s.applied.includes(id)) {
         say("warn", `Ação já aplicada: ${d.label}.`);
         break;
       }
-      const missing = (d.requires ?? []).filter((r) => !s.investigated.includes(r) && !s.applied.includes(r));
+      const missing = (d.requires ?? []).filter(
+        (r) => !s.investigated.includes(r) && !s.applied.includes(r),
+      );
       if (missing.length) {
-        return reject(s, out, d.requiresHint ?? `Antes desta ação, conclua: ${missing.join(", ")}.`);
+        return reject(
+          s,
+          out,
+          d.requiresHint ?? `Antes desta ação, conclua: ${missing.join(", ")}.`,
+        );
       }
       s.applied.push(id);
       s.risk = clamp(s.risk + d.riskDelta);
@@ -385,7 +431,9 @@ export function objectiveMet(o: MissionDef["objectives"][number], s: SimState) {
 
 export function score(def: MissionDef, s: SimState): ScoreBreakdown {
   const keys = def.entities.filter((e) => e.key);
-  const inv = keys.length ? keys.filter((e) => s.investigated.includes(e.id)).length / keys.length : 1;
+  const inv = keys.length
+    ? keys.filter((e) => s.investigated.includes(e.id)).length / keys.length
+    : 1;
   const needed = def.defenses.filter((d) => d.correct && d.needed);
   const got = needed.filter((d) => s.applied.includes(defenseId(d))).length;
   const defRatio = needed.length ? got / needed.length : 1;

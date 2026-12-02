@@ -37,3 +37,7 @@ use the editor.
 - Derive SOC telemetry through overview.ts from saved simulation samples; never fabricate monitoring values. Why: filters and charts must reflect the same mission state.
 - Evidence associations use execute("link <id>") and optional linkedEvidence for legacy saves. Why: UI and terminal share persistent investigation records without changing existing grading weights.
 - CodeStudy validates structured Python answers without executing code. Why: learning stays controlled and inert.
+- Campaign presentation metadata lives in campaignMeta.ts; discovery and competency displays derive from passed attempts, while unlocks remain in progress.ts. Why: narrative never becomes a second progression store.
+- Hypotheses use execute("note <text>") from both UI and terminal and remain optional in legacy saves. Why: audit history and reports share the same inert simulation state.
+- OperationBoard renders visible mission entities and saved samples, and actions call execute(). Why: themed investigations must not reveal hidden findings or fabricate telemetry.
+- ShiftBriefing is shared by home and SOC and prioritizes saved active investigations. Why: both entry points lead back to the same operational state.

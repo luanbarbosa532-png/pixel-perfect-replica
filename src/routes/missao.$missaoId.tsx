@@ -58,7 +58,6 @@ import {
   PASS_SCORE,
   score,
   serviceLabel,
-  setHypothesis,
   visibleEntities,
 } from "@/lib/cyberlab/engine";
 import { getLesson } from "@/lib/cyberlab/content";
@@ -192,7 +191,7 @@ function MissionPage() {
           def={def}
           s={saved}
           run={run}
-          onSaveHypothesis={(text) => setState(setHypothesis(saved, text, "painel"))}
+          onSaveHypothesis={(text) => run(`note ${text}`, "painel")}
           onRestart={() => setConfirmRestart(true)}
         />
       )}
@@ -256,17 +255,22 @@ function Lab({
   const [left, setLeft] = useState(true);
   const [right, setRight] = useState(true);
   const [mobileTab, setMobileTab] = useState("workspace");
-  const [tab, setTab] = useState("terminal");
+  const [tab, setTab] = useState("case");
   const [logQuery, setLogQuery] = useState("");
   const [logEntity, setLogEntity] = useState("all");
   const [hypothesisDraft, setHypothesisDraft] = useState(s.hypothesis ?? "");
+  useEffect(() => {
+    setHypothesisDraft(s.hypothesis ?? "");
+  }, [s.hypothesis]);
   const meta = getOperationMeta(def.id);
   const ents = visibleEntities(def, s);
   const allReq = def.objectives.filter((o) => o.required).every((o) => objectiveMet(o, s));
   const complete = def.objectives.filter((o) => objectiveMet(o, s)).length;
   const lesson = getLesson(def.module);
   const defenses = def.defenses.filter((d) => ents.some((e) => e.id === d.target));
-  const loggedEntities = def.entities.filter((e) => s.investigated.includes(e.id) && e.logs?.length);
+  const loggedEntities = def.entities.filter(
+    (e) => s.investigated.includes(e.id) && e.logs?.length,
+  );
   const filteredLogs = loggedEntities
     .filter((e) => logEntity === "all" || e.id === logEntity)
     .map((e) => ({
@@ -307,7 +311,8 @@ function Lab({
           </Link>
           <h1 className="mt-2 text-2xl font-bold">{def.title}</h1>
           <p className="mt-2 text-xs text-muted-foreground">
-            {def.org} · {meta.sector} · {def.difficulty} · {complete}/{def.objectives.length} objetivos
+            {def.org} · {meta.sector} · {def.difficulty} · {complete}/{def.objectives.length}{" "}
+            objetivos
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -744,7 +749,7 @@ function TerminalView({
         <input
           id="cmd"
           value={value}
-          maxLength={80}
+          maxLength={285}
           autoComplete="off"
           spellCheck={false}
           onChange={(e) => setValue(e.target.value)}
@@ -984,23 +989,26 @@ function Report({
         <section className="panel mt-4 p-5">
           <h2 className="font-semibold">Histórico de tentativas nesta operação</h2>
           <ul className="mt-3 divide-y divide-border text-xs">
-            {[...attempts].reverse().slice(0, 5).map((a) => (
-              <li key={a.id} className="flex flex-wrap justify-between gap-2 py-2">
-                <span className="font-mono text-muted-foreground">
-                  {new Date(a.endedAt).toLocaleString("pt-BR")}
-                </span>
-                <span>
-                  {a.outcome === "reiniciada"
-                    ? "Reiniciada"
-                    : a.score.passed
-                      ? "Aprovado"
-                      : "Não aprovado"}
-                </span>
-                <span className="font-mono">
-                  Nota {a.score.total} · {a.actions} ações
-                </span>
-              </li>
-            ))}
+            {[...attempts]
+              .reverse()
+              .slice(0, 5)
+              .map((a) => (
+                <li key={a.id} className="flex flex-wrap justify-between gap-2 py-2">
+                  <span className="font-mono text-muted-foreground">
+                    {new Date(a.endedAt).toLocaleString("pt-BR")}
+                  </span>
+                  <span>
+                    {a.outcome === "reiniciada"
+                      ? "Reiniciada"
+                      : a.score.passed
+                        ? "Aprovado"
+                        : "Não aprovado"}
+                  </span>
+                  <span className="font-mono">
+                    Nota {a.score.total} · {a.actions} ações
+                  </span>
+                </li>
+              ))}
           </ul>
         </section>
       )}

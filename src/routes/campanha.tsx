@@ -6,7 +6,11 @@ import { Progress } from "@/components/ui/progress";
 import { AppShell, PageTitle } from "@/components/cyberlab/AppShell";
 import { CampaignMap } from "@/components/cyberlab/CampaignMap";
 import { MissionDetailDrawer } from "@/components/cyberlab/MissionDetailDrawer";
-import { CAMPAIGN_INFO, developedCompetencies, getOperationMeta } from "@/lib/cyberlab/campaignMeta";
+import {
+  CAMPAIGN_INFO,
+  developedCompetencies,
+  getOperationMeta,
+} from "@/lib/cyberlab/campaignMeta";
 import { MISSIONS } from "@/lib/cyberlab/missions";
 import { level, nextMission, passedMissions, useProgress, xp } from "@/lib/cyberlab/progress";
 
@@ -16,7 +20,8 @@ export const Route = createFileRoute("/campanha")({
       { title: "Central de Campanhas — CyberLab" },
       {
         name: "description",
-        content: "Mapa narrativo de operações cibernéticas do CyberLab, do primeiro plantão à Operação Aurora.",
+        content:
+          "Mapa narrativo de operações cibernéticas do CyberLab, do primeiro plantão à Operação Aurora.",
       },
       { property: "og:title", content: "Central de Campanhas — CyberLab" },
       {
@@ -38,12 +43,13 @@ function Campanha() {
   const d = useProgress();
   const passed = passedMissions(d);
   const next = nextMission(d);
-  const [selectedId, setSelectedId] = useState<string>(() => next?.id ?? MISSIONS[0]!.id);
-  const selected = MISSIONS.find((m) => m.id === selectedId) ?? MISSIONS[0]!;
+  const [selectedId, setSelectedId] = useState<string>(() => next?.id ?? "m0-plantao");
+  const selected = MISSIONS.find((m) => m.id === selectedId) ?? MISSIONS[0];
   const points = xp(d);
   const lv = level(points);
   const pct = Math.round((passed.size / MISSIONS.length) * 100);
   const competencies = developedCompetencies(d);
+  if (!selected) return null;
 
   return (
     <>
@@ -62,7 +68,7 @@ function Campanha() {
       </PageTitle>
 
       {/* Briefing de inteligência da campanha */}
-      <section className="panel bg-hero mb-6 p-5" aria-label="Briefing da campanha">
+      <section className="mb-6 border-y border-border py-6" aria-label="Briefing da campanha">
         <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
           <div>
             <p className="flex items-center gap-2 font-mono text-[10px] text-accent">
@@ -99,7 +105,9 @@ function Campanha() {
                   Nível {lv.n}
                 </p>
                 <p className="mt-1 font-display text-lg font-bold">{lv.title}</p>
-                <p className="font-mono text-[11px] text-muted-foreground">{points} XP acumulados</p>
+                <p className="font-mono text-[11px] text-muted-foreground">
+                  {points} XP acumulados
+                </p>
               </div>
               <div>
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -126,9 +134,19 @@ function Campanha() {
       </section>
 
       {/* Composição assimétrica: Mapa narrativo + Painel lateral de detalhes */}
-      <div className="grid items-start gap-6 xl:grid-cols-[1.55fr_1fr]">
-        <CampaignMap data={d} selectedId={selected.id} onSelect={setSelectedId} />
-        <MissionDetailDrawer mission={selected} data={d} />
+      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <CampaignMap
+          data={d}
+          selectedId={selected.id}
+          onSelect={(id) => {
+            setSelectedId(id);
+            if (window.innerWidth < 1024)
+              requestAnimationFrame(() => {
+                document.getElementById("mission-detail")?.scrollIntoView({ block: "start" });
+              });
+          }}
+        />
+        <MissionDetailDrawer key={selected.id} mission={selected} data={d} />
       </div>
     </>
   );

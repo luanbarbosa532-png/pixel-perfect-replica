@@ -25,6 +25,7 @@ import {
 } from "@/lib/cyberlab/progress";
 import { overview } from "@/lib/cyberlab/overview";
 import { serviceLabel } from "@/lib/cyberlab/engine";
+import { ShiftBriefing } from "@/components/cyberlab/ShiftBriefing";
 export const Route = createFileRoute("/painel")({
   head: () => ({
     meta: [
@@ -79,6 +80,7 @@ function Painel() {
           </Button>
         )}
       </PageTitle>
+      <ShiftBriefing data={d} />
       <div className="mb-6 flex flex-wrap items-center gap-3 border-y border-border py-3">
         <span className="flex items-center gap-2 text-xs text-primary">
           <ShieldCheck className="size-4" />

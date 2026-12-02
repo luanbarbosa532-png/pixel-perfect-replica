@@ -56,7 +56,11 @@ function EntityCard({
       <p className="mt-1 text-xs text-muted-foreground">{done ? e.finding : e.summary}</p>
       <div className="mt-3 flex flex-wrap gap-2">
         {!done && (
-          <Button size="sm" variant="secondary" onClick={() => run(`investigate ${e.id}`, "painel")}>
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => run(`investigate ${e.id}`, "painel")}
+          >
             <Search className="size-3.5" />
             Analisar
           </Button>
@@ -101,8 +105,12 @@ export function OperationBoard({
           <div className="flex items-center gap-2">
             <Fish className="size-5 text-accent" aria-hidden />
             <div>
-              <p className="font-mono text-[10px] text-accent">{meta.code} · {meta.codename}</p>
-              <h2 className="text-sm font-semibold">Inspetor de comunicações e cabeçalhos fictícios</h2>
+              <p className="font-mono text-[10px] text-accent">
+                {meta.code} · {meta.codename}
+              </p>
+              <h2 className="text-sm font-semibold">
+                Inspetor de comunicações e cabeçalhos fictícios
+              </h2>
             </div>
           </div>
           <span className="font-mono text-[10px] text-muted-foreground">SPF · DKIM · PROXY</span>
@@ -151,7 +159,9 @@ export function OperationBoard({
           <div className="flex items-center gap-2">
             <KeyRound className="size-5 text-warning" aria-hidden />
             <div>
-              <p className="font-mono text-[10px] text-warning">{meta.code} · {meta.codename}</p>
+              <p className="font-mono text-[10px] text-warning">
+                {meta.code} · {meta.codename}
+              </p>
               <h2 className="text-sm font-semibold">Monitor de autenticação e padrões de acesso</h2>
             </div>
           </div>
@@ -186,8 +196,12 @@ export function OperationBoard({
           <div className="flex items-center gap-2">
             <Waves className="size-5 text-destructive" aria-hidden />
             <div>
-              <p className="font-mono text-[10px] text-destructive">{meta.code} · {meta.codename}</p>
-              <h2 className="text-sm font-semibold">Telemetria de disponibilidade e tráfego simulado</h2>
+              <p className="font-mono text-[10px] text-destructive">
+                {meta.code} · {meta.codename}
+              </p>
+              <h2 className="text-sm font-semibold">
+                Telemetria de disponibilidade e tráfego simulado
+              </h2>
             </div>
           </div>
           <span className="font-mono text-[10px] text-muted-foreground">DADOS SIMULADOS</span>
@@ -228,8 +242,12 @@ export function OperationBoard({
           <div className="flex items-center gap-2">
             <Bug className="size-5 text-warning" aria-hidden />
             <div>
-              <p className="font-mono text-[10px] text-warning">{meta.code} · {meta.codename}</p>
-              <h2 className="text-sm font-semibold">Bancada de análise forense digital (amostra inerte)</h2>
+              <p className="font-mono text-[10px] text-warning">
+                {meta.code} · {meta.codename}
+              </p>
+              <h2 className="text-sm font-semibold">
+                Bancada de análise forense digital (amostra inerte)
+              </h2>
             </div>
           </div>
           <span className="font-mono text-[10px] text-muted-foreground">CADEIA DE EXECUÇÃO</span>
@@ -252,7 +270,11 @@ export function OperationBoard({
               >
                 <p className="font-mono text-[10px] text-accent">{c.step}</p>
                 <p className="mt-1 font-mono text-[11px]">
-                  {revealed ? c.label : "Aguardando descoberta no alerta"}
+                  {analyzed
+                    ? c.label
+                    : revealed
+                      ? `${c.id} · aguardando análise`
+                      : "Aguardando descoberta no alerta"}
                 </p>
               </div>
             );
@@ -274,7 +296,10 @@ export function OperationBoard({
         { name: "DDoS", done: s.applied.includes("block:FAIXA-BOT") },
         { name: "Phishing", done: s.applied.includes("block:DOM-FALSO") },
         { name: "Credencial VPN", done: s.applied.includes("reset:ACC-PEDRO") },
-        { name: "Malware & C2", done: s.applied.includes("isolate:HOST-ENG04") && s.applied.includes("block:NET-C2") },
+        {
+          name: "Malware & C2",
+          done: s.applied.includes("isolate:HOST-ENG04") && s.applied.includes("block:NET-C2"),
+        },
       ]
     : [];
 
@@ -288,7 +313,9 @@ export function OperationBoard({
             <ShieldCheck className="size-5 text-primary" aria-hidden />
           )}
           <div>
-            <p className="font-mono text-[10px] text-accent">{meta.code} · {meta.codename}</p>
+            <p className="font-mono text-[10px] text-accent">
+              {meta.code} · {meta.codename}
+            </p>
             <h2 className="text-sm font-semibold">
               {isFinal ? "Matriz de correlação multivetor" : "Painel de triagem operacional"}
             </h2>
@@ -306,7 +333,9 @@ export function OperationBoard({
               key={v.name}
               className={cn(
                 "rounded-md border p-2.5 text-xs",
-                v.done ? "border-primary/50 bg-primary/10 text-primary" : "border-warning/40 bg-warning/5 text-warning",
+                v.done
+                  ? "border-primary/50 bg-primary/10 text-primary"
+                  : "border-warning/40 bg-warning/5 text-warning",
               )}
             >
               <p className="font-mono text-[10px]">{v.done ? "CONTIDO" : "ATIVO"}</p>

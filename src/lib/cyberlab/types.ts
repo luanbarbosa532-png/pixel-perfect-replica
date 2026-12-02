@@ -2,14 +2,7 @@
 // nunca de componentes visuais.
 
 export type EntityKind =
-  | "alerta"
-  | "evidencia"
-  | "mensagem"
-  | "dominio"
-  | "ip"
-  | "conta"
-  | "ativo"
-  | "arquivo";
+  "alerta" | "evidencia" | "mensagem" | "dominio" | "ip" | "conta" | "ativo" | "arquivo";
 
 export interface Entity {
   id: string;
@@ -31,13 +24,7 @@ export interface Entity {
 }
 
 export type DefenseVerb =
-  | "report"
-  | "block"
-  | "quarantine"
-  | "isolate"
-  | "mitigate"
-  | "reset"
-  | "restore";
+  "report" | "block" | "quarantine" | "isolate" | "mitigate" | "reset" | "restore";
 
 export interface Defense {
   verb: DefenseVerb;

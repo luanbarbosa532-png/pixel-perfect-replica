@@ -1,4 +1,8 @@
 # CyberLab roadmap
+- [x] CyberLab 3.0: campanha narrativa, mapa e detalhes ligados ao progresso existente
+- [x] CyberLab 3.0: painéis próprios por operação, hipóteses e filtros de registros
+- [x] CyberLab 3.0: Central SOC expressiva e relatórios visuais
+- [x] CyberLab 3.0: 27 testes; seis operações completas, reinício e recuperação; desktop 1440, tablet 834 e celular 390
 - [x] CyberLab 2.0: navegação recolhível, busca, notificações e perfil
 - [x] Laboratório em três áreas, evidências correlacionadas, logs e Python didático (exercícios estruturados, sem execução)
 - [x] Central SOC com dados da simulação, campanha e relatórios aprofundados
